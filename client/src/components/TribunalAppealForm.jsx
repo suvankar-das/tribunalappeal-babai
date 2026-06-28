@@ -23,7 +23,7 @@ const DOCS_LIST = [
 ];
 
 const EMPTY_FORM = {
-  name: '', appealId: '', dateOfAppeal: '',
+  name: '', appealId: '', dateOfAppeal: '2026-04-01',
   mobileNo: '', voterId: '', documents: []
 };
 
