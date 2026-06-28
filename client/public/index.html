@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#1565C0" />
+    <meta name="description" content="Tribunal Appeal Form - NRC Pending Cases" />
+
+    <!-- PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ট্রাইব্যুনাল" />
+
+    <!-- Icons for iOS (Apple Touch Icons) -->
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
+
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <title>ট্রাইব্যুনাল অ্যাপিল ফর্ম</title>
+
+    <style>
+      /* Prevent iOS tap highlight */
+      * { -webkit-tap-highlight-color: transparent; }
+      body { margin: 0; padding: 0; }
+
+      /* PWA Install Banner (hidden by default) */
+      #pwa-install-banner {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #1565C0;
+        color: white;
+        padding: 12px 16px;
+        z-index: 9999;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+      }
+      #pwa-install-banner.show { display: flex; }
+      #pwa-install-btn {
+        background: white;
+        color: #1565C0;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      #pwa-dismiss-btn {
+        background: transparent;
+        color: rgba(255,255,255,0.7);
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        padding: 0 4px;
+      }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- PWA Install Banner -->
+    <div id="pwa-install-banner">
+      <span>📱 এই অ্যাপটি মোবাইলে ইনস্টল করুন!</span>
+      <button id="pwa-install-btn">ইনস্টল করুন</button>
+      <button id="pwa-dismiss-btn">✕</button>
+    </div>
+
+    <script>
+      // Register Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(err => {
+            console.warn('SW registration failed:', err);
+          });
+        });
+      }
+
+      // PWA Install Prompt
+      let deferredPrompt;
+      const banner = document.getElementById('pwa-install-banner');
+      const installBtn = document.getElementById('pwa-install-btn');
+      const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        // Show after 3 seconds
+        setTimeout(() => banner.classList.add('show'), 3000);
+      });
+
+      installBtn.addEventListener('click', async () => {
+        banner.classList.remove('show');
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        }
+      });
+
+      dismissBtn.addEventListener('click', () => {
+        banner.classList.remove('show');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        banner.classList.remove('show');
+        deferredPrompt = null;
+      });
+    </script>
+</body>
+</html>
